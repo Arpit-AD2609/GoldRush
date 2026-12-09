@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import http from 'node:http'
 
 import { calculatePurchase } from '../utilFunctions/calculatePurchase.js'
 import { validateAmount } from '../utilFunctions/validateAmount.js'
@@ -181,5 +182,45 @@ describe('HTTP server', () => {
         assert.equal((await fetch(`${BASE}/api/invest`)).status, 405)
         assert.equal((await fetch(`${BASE}/api/price`, { method: 'POST' })).status, 405)
         assert.equal((await fetch(`${BASE}/api/nothing`)).status, 404)
+    })
+
+    // Sends POST /api/invest with any headers we like (fetch does not allow changing Host)
+    const rawInvest = (headers, body = '{"amount":10}') => new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port: PORT, path: '/api/invest', method: 'POST', headers }, (res) => {
+            res.resume()
+            resolve(res.statusCode)
+        })
+        req.on('error', reject)
+        req.end(body)
+    })
+
+    test('purchases must declare a JSON content type', async () => {
+        // Rejected: missing or non-JSON content types (what a cross-site form or text/plain request would send)
+        assert.equal(await rawInvest({}), 415, 'no content type')
+        assert.equal(await rawInvest({ 'Content-Type': 'text/plain' }), 415, 'text/plain')
+        assert.equal(await rawInvest({ 'Content-Type': 'application/x-www-form-urlencoded' }), 415, 'form')
+        assert.equal(await rawInvest({ 'Content-Type': 'application/jsonp' }), 415, 'look-alike type')
+        // Accepted: JSON with parameters and in any letter case
+        assert.equal(await rawInvest({ 'Content-Type': 'application/json; charset=utf-8' }), 201)
+        assert.equal(await rawInvest({ 'Content-Type': 'Application/JSON' }), 201)
+    })
+
+    test('purchases from other websites are rejected', async () => {
+        const json = { 'Content-Type': 'application/json' }
+        for (const origin of ['http://evil.example', 'null', `https://127.0.0.1:${PORT}`, `http://127.0.0.1:${PORT}.evil.example`, 'http://localhost:1']) {
+            assert.equal(await rawInvest({ ...json, Origin: origin }), 403, origin)
+        }
+        // Our own page (either local address) and tools that send no Origin are allowed
+        assert.equal(await rawInvest({ ...json, Origin: `http://127.0.0.1:${PORT}` }), 201)
+        assert.equal(await rawInvest({ ...json, Origin: `http://localhost:${PORT}` }), 201)
+        assert.equal(await rawInvest(json), 201)
+    })
+
+    test('purchases with an unexpected Host header are rejected (DNS rebinding)', async () => {
+        const json = { 'Content-Type': 'application/json' }
+        for (const host of ['evil.example', `evil.example:${PORT}`, '127.0.0.1:1', '127.0.0.1']) {
+            assert.equal(await rawInvest({ ...json, Host: host }), 403, host)
+        }
+        assert.equal(await rawInvest({ ...json, Host: `localhost:${PORT}` }), 201)
     })
 })

@@ -83,9 +83,11 @@ The tests cover purchase calculations, amount validation, content types, the pri
 | Method | Path          | Body                | Success response                               | Errors                          |
 | ------ | ------------- | ------------------- | ---------------------------------------------- | ------------------------------- |
 | GET    | `/api/price`  | none                | `200 { "price": 2100 }`                        | `405` wrong method              |
-| POST   | `/api/invest` | `{ "amount": 100 }` | `201 { "amount", "price", "goldPurchased" }`   | `400` invalid input, `413` body too large, `500` save failed |
+| POST   | `/api/invest` | `{ "amount": 100 }` | `201 { "amount", "price", "goldPurchased" }`   | `400` invalid input, `403` other website or host, `413` body too large, `415` not JSON, `500` save failed |
 
 Amounts must be between £0.01 and £1,000,000, with at most 2 decimal places.
+
+Purchases must be sent with `Content-Type: application/json`, to `127.0.0.1` or `localhost` on the server's port. Requests from other websites are rejected, which protects against cross-site requests and DNS rebinding. Tools like curl work as long as they send the JSON content type.
 
 ## Project Structure
 
