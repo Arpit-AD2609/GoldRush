@@ -1,13 +1,16 @@
 {
   "name": "goldrush",
   "version": "1.0.0",
-  "description": "",
+  "description": "Educational simulated gold investment app built with vanilla JavaScript and the native Node.js HTTP server.",
   "license": "ISC",
   "author": "Arpit Devashetti",
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }
