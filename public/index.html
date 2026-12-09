@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GoldRush | Gold trading simulator</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/index.css">
   <script src="/index.js" type="module"></script>
 </head>
@@ -22,26 +23,35 @@
     <fieldset class="price-container">
       <legend>Simulated live price</legend>
       <p class="price">£<span id="gold-price">--</span> <span class="unit">/ oz</span></p>
+      <p id="price-status" class="price-status" role="status">Loading price…</p>
     </fieldset>
-    <form id="invest-form">
+    <form id="invest-form" novalidate>
       <fieldset class="amount-container">
         <legend><label for="investment-amount">Amount to invest</label></legend>
         <div class="input-container">
           <span class="currency" aria-hidden="true">£</span>
-          <input id="investment-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="100.00" required>
+          <input id="investment-amount" name="amount" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="100.00" required aria-describedby="status-message">
         </div>
       </fieldset>
-      <button id="invest-btn" type="submit">Invest Now!</button>
+      <button id="invest-btn" type="submit">Invest now</button>
     </form>
     <p id="status-message" role="status"></p>
     <footer>1 oz = 1 troy ounce of gold<br>Practice only · No real money or trades</footer>
   </main>
-  <!-- Hidden until your JavaScript calls showModal(). -->
-  <dialog id="purchase-modal" aria-labelledby="summary-title">
-    <h2 id="summary-title">Summary</h2>
-    <p id="purchase-summary"></p>
-    <form method="dialog">
-      <button id="close-modal" type="submit">OK</button>
+  <!-- One dialog with two states: "confirm" before buying, "summary" after buying. -->
+  <dialog id="purchase-modal" aria-labelledby="modal-title">
+    <h2 id="modal-title">Confirm purchase</h2>
+    <dl class="modal-details">
+      <div><dt>Amount</dt><dd id="modal-amount"></dd></div>
+      <div><dt id="modal-price-label">Price per oz</dt><dd id="modal-price"></dd></div>
+      <div><dt id="modal-gold-label">Gold</dt><dd id="modal-gold"></dd></div>
+    </dl>
+    <p id="modal-note" class="modal-note"></p>
+    <p id="modal-error" class="modal-error" role="alert"></p>
+    <form method="dialog" class="modal-actions">
+      <button id="cancel-btn" class="secondary" value="cancel">Cancel</button>
+      <button id="confirm-btn" type="button">Confirm purchase</button>
+      <button id="done-btn" value="done" hidden>Done</button>
     </form>
   </dialog>
 </body>
