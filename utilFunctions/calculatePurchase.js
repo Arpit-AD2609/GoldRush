@@ -1,8 +1,5 @@
-
-
-
 export function calculatePurchase(amount, price) {
-    // Calculate the total cost of the purchase
+    // Work out how many ounces of gold the money buys at this price
     const GoldPurchased= amount / price
 
     // Round the result to four decimal places

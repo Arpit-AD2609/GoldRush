@@ -1,80 +1,161 @@
 /* Base colours and page layout */
 :root {
   color-scheme: dark;
-  --gold: #ffd326;
-  --card: #28241e;
-  --muted: #c5bda8;
+  --bg: #161513;          /* page background, near-black charcoal */
+  --surface: #1f1d1a;     /* main card */
+  --raised: #2a2824;      /* input and dialog rows */
+  --line: #36332d;        /* hairline borders */
+  --text: #ede7da;        /* main text, warm off-white */
+  --muted: #a8a193;       /* secondary text */
+  --gold: #c9a54a;        /* muted gold accent */
+  --gold-strong: #dbb95f; /* gold hover */
+  --gold-ink: #1c170c;    /* text on gold */
+  --up: #8fc29b;          /* price went up */
+  --down: #e3917f;        /* price went down, errors */
+  --radius: 14px;
+  --ease: 160ms ease;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 24px 16px;
+  padding: 32px 16px;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at top, #363744, #161722 70%);
-  color: var(--gold);
-  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 /* Main application card */
 .app {
   width: 100%;
-  max-width: 400px;
-  padding: 30px;
-  border: 2px solid #4c4021;
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--card) 60%, #55420f 88%, #80600c);
-  box-shadow: 0 18px 55px #0007;
+  max-width: 420px;
+  padding: 40px 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
 }
 header { text-align: center; }
-.eyebrow { font-size: 10px; letter-spacing: 2px; color: var(--muted); }
-h1 { font-size: clamp(34px, 9vw, 46px); margin: 8px 0; font-weight: 900; letter-spacing: -2px; }
-.subtitle { margin: 0; color: var(--muted); font-size: 13px; }
-/* Gold bars drawn entirely with CSS */
-.gold-illustration { position: relative; width: 230px; max-width: 100%; height: 165px; margin: 16px auto; }
+.eyebrow { margin: 0; font-size: 11px; letter-spacing: .18em; color: var(--gold); }
+h1 { margin: 6px 0 4px; font-size: clamp(34px, 9vw, 42px); font-weight: 700; letter-spacing: -.03em; color: var(--text); }
+.subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+/* Gold bars drawn entirely with CSS: flat fills, one solid edge, no gloss */
+.gold-illustration { position: relative; width: 200px; max-width: 100%; height: 132px; margin: 24px auto 20px; }
 .gold-bar {
   position: absolute;
   display: grid;
   place-content: center;
-  gap: 6px;
+  gap: 4px;
   text-align: center;
-  width: 75px;
-  height: 106px;
-  border: 2px solid #f7dc83;
-  border-radius: 7px;
-  color: #684506;
-  background: linear-gradient(135deg, #fff3b4, #c18b14 45%, #ffe77c 70%, #b27504);
-  box-shadow: 7px 9px 0 #86530a, 10px 13px 15px #0006;
-  font-weight: bold;
+  width: 62px;
+  height: 88px;
+  border-radius: 6px;
+  color: #5c4715;
+  background: #a98b3f;
+  box-shadow: 0 5px 0 #6e5922;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
 }
-.bar-left { left: 9%; top: 27px; transform: rotate(-36deg) scale(.8); }
-.bar-right { right: 9%; top: 43px; transform: rotate(32deg) scale(.8); }
-.bar-main { left: 50%; top: 12px; transform: translateX(-50%) rotate(15deg); width: 104px; height: 130px; font-size: 22px; }
-.bar-main small { font-size: 10px; }
+.bar-left { left: 8%; top: 24px; transform: rotate(-30deg) scale(.85); }
+.bar-right { right: 8%; top: 34px; transform: rotate(26deg) scale(.85); }
+.bar-main { left: 50%; top: 8px; transform: translateX(-50%) rotate(12deg); width: 86px; height: 110px; font-size: 18px; background: var(--gold); }
+.bar-main small { font-size: 9px; font-weight: 600; }
 /* Price and investment fields */
-fieldset { margin: 0 0 18px; padding: 15px; min-width: 0; border: 2px solid var(--gold); border-radius: 12px; }
-legend { padding: 0 8px; font-size: 13px; }
-.price { margin: 0; font-size: 26px; font-weight: bold; font-variant-numeric: tabular-nums; }
-.unit { font-size: 15px; }
-.input-container { display: flex; align-items: center; gap: 12px; }
-.currency { padding-right: 12px; border-right: 1px solid var(--gold); font-size: 28px; }
-input { width: 100%; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 25px; color: var(--gold); }
-input::placeholder { color: #bdb49f; }
+fieldset { margin: 0 0 24px; padding: 0; min-width: 0; border: 0; }
+legend { padding: 0; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.price-container { text-align: center; }
+.price-container legend { margin-inline: auto; }
+.price {
+  margin: 0;
+  font-size: clamp(40px, 12vw, 52px);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#gold-price { color: var(--text); transition: color 400ms ease; }
+#gold-price.up { color: var(--up); }
+#gold-price.down { color: var(--down); }
+.unit { font-size: 16px; font-weight: 500; letter-spacing: 0; }
+.price-status { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.price-status.is-error { color: var(--down); }
+.input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--raised);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+.input-container:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgb(201 165 74 / .2); }
+.input-container:has([aria-invalid="true"]) { border-color: var(--down); }
+.currency { font-size: 24px; color: var(--muted); }
+input { width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; font: inherit; font-size: 24px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+input::placeholder { color: #6f695e; }
 input:focus { outline: none; }
-.amount-container:focus-within { outline: 2px solid #fff2a1; outline-offset: 3px; }
 /* Buttons and messages */
-button { width: 100%; border: 0; border-radius: 10px; padding: 17px; background: linear-gradient(110deg, #ffe344, #e6b800); color: #242016; font: inherit; font-size: 22px; font-weight: bold; cursor: pointer; }
-button:hover { filter: brightness(1.1); }
+button {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ease), border-color var(--ease), transform var(--ease);
+}
+button:hover { background: var(--gold-strong); }
 button:active { transform: scale(.99); }
-button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 button:disabled { opacity: .55; cursor: not-allowed; }
-#status-message { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+button.secondary { background: transparent; border-color: var(--line); color: var(--text); }
+button.secondary:hover { border-color: var(--muted); }
+#status-message { margin: 14px 0 0; font-size: 14px; color: var(--down); overflow-wrap: anywhere; }
 #status-message:empty { display: none; }
-footer { margin-top: 24px; border-radius: 12px; background: #28241e; padding: 9px; text-align: center; font-size: 11px; line-height: 1.5; }
-/* Purchase summary dialog */
-dialog { width: min(350px, calc(100% - 32px)); padding: 26px; border: 2px solid #d9ad23; border-radius: 14px; color: var(--gold); background: linear-gradient(180deg, #28241e 66%, #85630d); box-shadow: 0 12px 40px #0008; }
-dialog::backdrop { background: #0009; }
-dialog h2 { text-align: center; margin: 0 0 18px; }
-#purchase-summary { line-height: 1.5; overflow-wrap: anywhere; }
-#close-modal { display: block; width: 50%; margin: 20px auto 0; font-size: 17px; padding: 12px; }
-@media (max-width: 380px) { .app { padding: 22px; } .price { font-size: 22px; } }
+footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 12px; color: var(--muted); }
+/* Purchase confirmation / summary dialog */
+dialog {
+  width: min(380px, calc(100% - 32px));
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--surface);
+}
+dialog[open] { animation: dialog-in 180ms ease-out; }
+dialog::backdrop { background: rgb(0 0 0 / .65); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+dialog h2 { margin: 0 0 20px; font-size: 20px; font-weight: 600; }
+.modal-details { margin: 0; padding: 4px 16px; border-radius: var(--radius); background: var(--raised); }
+.modal-details div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.modal-details div + div { border-top: 1px solid var(--line); }
+.modal-details dt { color: var(--muted); font-size: 14px; }
+.modal-details dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.modal-note { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+.modal-error { margin: 12px 0 0; font-size: 14px; color: var(--down); }
+.modal-error:empty { display: none; }
+.modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+.modal-actions button { flex: 1; white-space: nowrap; }
+.modal-actions .secondary { flex: 0 0 auto; width: auto; padding-inline: 22px; }
+@media (max-width: 400px) {
+  .app { padding: 32px 20px 24px; }
+  dialog { padding: 22px; }
+  /* Stack the modal buttons on narrow screens, main action on top */
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .secondary { width: 100%; }
+}
+/* Respect users who ask the system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, dialog[open] { animation: none !important; transition: none !important; }
+}

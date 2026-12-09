@@ -1,0 +1,5 @@
+node_modules/
+.env
+# Simulated purchases are local runtime data
+data/transactions.txt
+.claude/
